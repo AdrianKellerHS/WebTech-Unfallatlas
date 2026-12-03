@@ -1,0 +1,18 @@
+[16:38:37] Verbunden mit unfallatlas auf 127.0.0.1:3306
+[16:38:38] Alle Tabellen geleert
+[16:38:38] Lookup-Tabellen und Bundesländer befüllt
+[16:38:38] Unfallorte2017_LinRef.csv (Berichtsjahr 2017) – fehlende Spalten als NULL: gkfz
+[16:39:12]   importiert: 195229, übersprungen: 0
+[16:39:12] Unfallorte2018_LinRef.csv (Berichtsjahr 2018) – fehlende Spalten als NULL: uident
+[16:39:59]   importiert: 211868, übersprungen: 0
+[16:39:59] Unfallorte2019_LinRef.csv (Berichtsjahr 2019) – fehlende Spalten als NULL: uident
+[16:40:57]   importiert: 268370, übersprungen: 0
+[16:40:57] Unfallorte2020_LinRef.csv (Berichtsjahr 2020)
+[16:42:47]   importiert: 237994, übersprungen: 0
+[16:42:47] Unfallorte2021_LinRef.csv (Berichtsjahr 2021)
+[16:44:43]   importiert: 233208, übersprungen: 0
+[16:44:43] Unfallorte2022_LinRef.csv (Berichtsjahr 2022)
+[16:46:57]   importiert: 256492, übersprungen: 0
+[16:46:57] Unfallorte_2016_LinRef.csv (Berichtsjahr 2016) – fehlende Spalten als NULL: uident
+[16:48:05]   importiert: 151673, übersprungen: 0
+[16:48:05] Fertig: 1554834 Unfälle aus 7 Dateien, 0 Zeilen übersprungen, 10818 Gemeinden, Dauer 567.6 s
