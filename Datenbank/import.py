@@ -1,18 +1,15 @@
 """
-Unfallatlas-Dashboard – Import der Unfallorte-CSV-Dateien
-==========================================================
+Unfallatlas Datenimport
+=======================
 
 Liest alle CSV-Dateien aus ../Datengrundlagen ein und schreibt sie in die
 Datenbank, die mit create_tables.sql angelegt wurde.
 
-Voraussetzung:
-    pip install pymysql
+Die die Datenbankverbindung ist die Standard XAMPP MySQL Verbindung hinterlegt.
+Das create_tables.sql Skript muss vorm Import auf dieser Datenbank ausgeführt werden.
 
-Aufruf:
-    python Datenbank/import.py
-
-Verbindungsdaten lassen sich über Umgebungsvariablen überschreiben:
-    DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS
+Die Werte für die Lookup-Tabellen wurden aus ../Datengrundlagen/verkehrsunfaelle-grundbegriffe.pdf entnommen.
+Die Verkehrsarten wurden teilweise zusammengefasst.
 
 Ablauf
   1. Alle Tabellen leeren (der Import ist damit beliebig wiederholbar).
@@ -22,33 +19,6 @@ Ablauf
   4. Kreise und Gemeinden werden aus den Schlüsseln der Datensätze abgeleitet
      und automatisch angelegt.
   5. Ungültige Zeilen werden übersprungen und in import.log protokolliert.
-
-Fachliche Grundlage
-  Die Klartexte und Kodierungen stammen aus „Verkehrsunfälle – Grundbegriffe
-  der Verkehrsunfallstatistik“ (Destatis, 2022) und der Datensatzbeschreibung
-  des Unfallatlas. Wichtige Punkte daraus:
-
-  - Unfallkategorie: Der Unfallatlas enthält nur Unfälle mit Personenschaden,
-    also die Kategorien 1–3 (Getötete, Schwerverletzte, Leichtverletzte).
-    Maßgeblich ist jeweils die schwerste Unfallfolge. Die Sachschadens-
-    kategorien 4–6 kommen in den Daten nicht vor und werden abgelehnt.
-  - Unfallart: Die Grundbegriffe nummerieren die Unfallarten von 1 bis 10,
-    wobei 10 = „Unfall anderer Art“. In den CSV-Dateien ist diese Unfallart
-    mit 0 kodiert. Der Import bildet 0 auf 10 ab, damit die gespeicherten
-    Schlüssel der amtlichen Nummerierung entsprechen.
-  - Unfalltyp: 1–7 laut Grundbegriffen (Konfliktsituation vor dem Unfall).
-  - Beteiligte Verkehrsarten (Ist*-Spalten) fassen die Schlüsselnummern der
-    „Arten der Verkehrsbeteiligung“ zusammen:
-      IstKrad     = Kraftrad (Schlüssel 01–15)
-      IstPKW      = Personenkraftwagen (21, 22)
-      IstGkfz     = Güterkraftfahrzeug (40–52, 54–58)
-      IstRad      = Fahrrad inkl. Pedelec (71, 72)
-      IstFuss     = Fußgänger (81, 84)
-      IstSonstige = alle übrigen (z. B. Busse, Straßenbahn, landwirtschaftliche
-                    Zugmaschinen, übrige Kfz)
-  - Erfassungsumfang: Es sind nur polizeilich aufgenommene Unfälle enthalten;
-    Unfälle, an denen ausschließlich Fußgänger beteiligt sind, gehören nicht
-    zur Statistik.
 """
 
 from __future__ import annotations
@@ -107,14 +77,14 @@ BUNDESLAENDER = {
     16: "Thüringen",
 }
 
-# Grundbegriffe, „Einteilung der Unfallkategorien“ (nur Unfälle mit Personenschaden)
+# Unfallkategorien
 UNFALLKATEGORIEN = {
     1: "Unfall mit Getöteten",
     2: "Unfall mit Schwerverletzten",
     3: "Unfall mit Leichtverletzten",
 }
 
-# Grundbegriffe, „Unfallart“ (1–10; CSV-Code 0 wird auf 10 abgebildet)
+# Unfallarten (1–10; CSV-Code 0 wird auf 10 abgebildet)
 UNFALLARTEN = {
     1: "Zusammenstoß mit anderem Fahrzeug, das anfährt, anhält oder im ruhenden Verkehr steht",
     2: "Zusammenstoß mit anderem Fahrzeug, das vorausfährt oder wartet",
@@ -128,7 +98,7 @@ UNFALLARTEN = {
     10: "Unfall anderer Art",
 }
 
-# Grundbegriffe, „Unfalltyp“
+# Unfalltypen
 UNFALLTYPEN = {
     1: "Fahrunfall",
     2: "Abbiege-Unfall",
@@ -139,11 +109,13 @@ UNFALLTYPEN = {
     7: "Sonstiger Unfall",
 }
 
-# Datensatzbeschreibung Unfallatlas
+# Lichtverhältnisse
 LICHTVERHAELTNISSE = {0: "Tageslicht", 1: "Dämmerung", 2: "Dunkelheit"}
-STRASSENZUSTAENDE = {0: "trocken", 1: "nass/feucht/schlüpfrig", 2: "winterglatt"}
 
-# UWOCHENTAG: 1 = Sonntag … 7 = Samstag; sortierung: Montag = 1 … Sonntag = 7
+# Straßenzustand
+STRASSENZUSTAENDE = {0: "trocken", 1: "nass/feucht", 2: "winterglatt"}
+
+# Wochentage
 WOCHENTAGE = {
     1: ("Sonntag", 7),
     2: ("Montag", 1),
@@ -155,8 +127,7 @@ WOCHENTAGE = {
 }
 
 # ---------------------------------------------------------------------------
-# Spaltenzuordnung: Die Jahrgänge verwenden unterschiedliche Spaltennamen.
-# Jeder einheitliche Name wird auf alle bekannten Varianten abgebildet.
+# Spaltenzuordnung von csv auf Datenbank
 # ---------------------------------------------------------------------------
 
 SPALTEN = {
@@ -238,7 +209,7 @@ def ganzzahl(wert: str | None, feld: str, minimum: int, maximum: int) -> int:
 
 
 def dezimal(wert: str | None, feld: str, minimum: float, maximum: float) -> float:
-    """Dezimalzahl mit Komma (z. B. "10,609031240000036") in float umwandeln."""
+    """Dezimalzahl mit Komma in float umwandeln."""
     wert = (wert or "").strip().replace(",", ".")
     try:
         zahl = round(float(wert), 6)

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unfallatlas – Dashboard zur Analyse von Verkehrsunfällen</title>
+
+    <!-- Kartenbibliothek Leaflet (Begründung: BIBLIOTHEKEN.md) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="kopf">
+    <div class="kopf__titel">
+        <h1>Unfallatlas</h1>
+        <p>Verkehrsunfälle mit Personenschaden in Deutschland, 2016–2022</p>
+    </div>
+    <div class="kopf__treffer" aria-live="polite">
+        <span class="kopf__treffer-zahl" id="trefferzahl">–</span>
+        <span class="kopf__treffer-text">Unfälle ausgewählt</span>
+    </div>
+    <button type="button" class="knopf knopf--zuruecksetzen" id="zuruecksetzen">
+        Alle Filter zurücksetzen
+    </button>
+</header>
+
+<section class="aktive-filter" aria-label="Aktive Filter">
+    <span class="aktive-filter__titel">Aktive Filter:</span>
+    <ul class="aktive-filter__liste" id="aktive-filter"></ul>
+</section>
+
+<div class="seite">
+    <aside class="filter" id="filter" aria-label="Filter">
+        <p class="filter__laden">Filter werden geladen …</p>
+    </aside>
+
+    <main class="inhalt">
+        <div class="meldung meldung--fehler" id="globale-meldung" role="alert" hidden></div>
+
+        <section class="kennzahlen panel" id="kennzahlen" aria-label="Kennzahlen"></section>
+
+        <div class="hinweise" id="hinweise"></div>
+
+        <section class="panel panel--karte" aria-labelledby="karte-titel">
+            <div class="panel__kopf">
+                <h2 id="karte-titel">Karte der Unfallorte</h2>
+                <span class="panel__info" id="karte-info"></span>
+            </div>
+            <div class="karte-rahmen">
+                <div id="karte" class="karte"></div>
+                <div class="karte__overlay" id="karte-overlay" hidden></div>
+            </div>
+            <div class="panel__fehler" hidden></div>
+        </section>
+
+        <div class="diagramme">
+            <section class="panel panel--diagramm" id="panel-jahr">
+                <div class="panel__kopf">
+                    <h2>Unfälle nach Jahr</h2>
+                    <span class="panel__info">Klick auf einen Balken filtert</span>
+                </div>
+                <div class="diagramm"><canvas id="diagramm-jahr"></canvas></div>
+                <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
+                <div class="panel__fehler" hidden></div>
+            </section>
+            <section class="panel panel--diagramm" id="panel-stunde">
+                <div class="panel__kopf">
+                    <h2>Unfälle nach Uhrzeit</h2>
+                    <span class="panel__info">Klick auf einen Balken filtert</span>
+                </div>
+                <div class="diagramm"><canvas id="diagramm-stunde"></canvas></div>
+                <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
+                <div class="panel__fehler" hidden></div>
+            </section>
+            <section class="panel panel--diagramm" id="panel-typ">
+                <div class="panel__kopf">
+                    <h2>Unfälle nach Unfalltyp</h2>
+                    <span class="panel__info">Klick auf einen Balken filtert</span>
+                </div>
+                <div class="diagramm"><canvas id="diagramm-typ"></canvas></div>
+                <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
+                <div class="panel__fehler" hidden></div>
+            </section>
+        </div>
+
+        <section class="panel panel--tabelle" id="panel-tabelle" aria-labelledby="tabelle-titel">
+            <div class="panel__kopf">
+                <h2 id="tabelle-titel">Unfälle im Detail</h2>
+                <span class="panel__info">Klick auf eine Zeile zeigt den Unfall auf der Karte</span>
+            </div>
+            <div class="tabelle-rahmen">
+                <table class="tabelle">
+                    <thead id="tabelle-kopf"></thead>
+                    <tbody id="tabelle-inhalt"></tbody>
+                </table>
+            </div>
+            <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
+            <div class="panel__fehler" hidden></div>
+            <nav class="blaettern" aria-label="Seiten">
+                <button type="button" class="knopf" id="seite-zurueck">‹ Zurück</button>
+                <span id="seite-info">–</span>
+                <button type="button" class="knopf" id="seite-weiter">Weiter ›</button>
+            </nav>
+        </section>
+    </main>
+</div>
+
+<footer class="fuss">
+    Datenquelle: Unfallatlas der Statistischen Ämter des Bundes und der Länder
+    (unfallatlas.statistikportal.de), Datenlizenz Deutschland – Namensnennung – Version 2.0.
+    Kartendaten © OpenStreetMap-Mitwirkende.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Diagrammbibliothek Chart.js (Begründung: BIBLIOTHEKEN.md) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
