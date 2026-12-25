@@ -13,7 +13,8 @@
  *
  * Query-Parameter (alle optional, Listen kommagetrennt):
  *   jahr, monat, wochentag, stunde_von, stunde_bis, kategorie, art, typ,
- *   licht, strassenzustand, land, beteiligt (rad,pkw,fuss,krad,gkfz,sonstige)
+ *   licht, strassenzustand, land, beteiligt (rad,pkw,fuss,krad,gkfz,sonstige),
+ *   west, ost, sued, nord (Kartenausschnitt in WGS 84, nur gemeinsam)
  */
 
 declare(strict_types=1);
@@ -51,6 +52,8 @@ final class UnfallFilter
     private int $stundeBis = 23;
     /** @var string[] */
     private array $beteiligt = [];
+    /** @var float[]|null Kartenausschnitt [Süd, Nord, West, Ost]; null = ganz Deutschland */
+    private ?array $ausschnitt = null;
 
     public static function ausAnfrage(array $q): self
     {
@@ -79,7 +82,24 @@ final class UnfallFilter
             }
             $f->beteiligt = array_values($f->beteiligt);
         }
+
+        // Kartenausschnitt: Sobald eine Grenze angegeben ist, sind alle vier Pflicht
+        if (isset($q['west']) || isset($q['ost']) || isset($q['sued']) || isset($q['nord'])) {
+            $west = param_float($q, 'west', -180, 180, 'Kartenausschnitt West');
+            $ost  = param_float($q, 'ost',  -180, 180, 'Kartenausschnitt Ost');
+            $sued = param_float($q, 'sued', -90,  90,  'Kartenausschnitt Süd');
+            $nord = param_float($q, 'nord', -90,  90,  'Kartenausschnitt Nord');
+            if ($west >= $ost || $sued >= $nord) {
+                throw new ApiFehler('Ungültiger Kartenausschnitt.');
+            }
+            $f->ausschnitt = [$sued, $nord, $west, $ost];
+        }
         return $f;
+    }
+
+    public function hatAusschnitt(): bool
+    {
+        return $this->ausschnitt !== null;
     }
 
     /**
@@ -122,15 +142,20 @@ final class UnfallFilter
             $bed[] = "$a." . self::BETEILIGUNGEN[$schluessel]['spalte'] . ' = 1';
         }
 
+        // `long` ist in MySQL ein reserviertes Wort und muss in Backticks stehen.
+        if ($this->ausschnitt !== null) {
+            $bed[] = "$a.lat BETWEEN ? AND ?";
+            $bed[] = "$a.`long` BETWEEN ? AND ?";
+            array_push($params, ...$this->ausschnitt);
+        }
+
         return [$bed, $params];
     }
 
-    /** WHERE-Klausel inkl. zusätzlicher Bedingungen, z. B. für den Kartenausschnitt. */
-    public function where(string $a = 'u', array $zusatz = [], array $zusatzParams = []): array
+    /** Fertige WHERE-Klausel mit ihren Parametern. */
+    public function where(string $a = 'u'): array
     {
         [$bed, $params] = $this->bedingungen($a);
-        $bed = array_merge($bed, $zusatz);
-        $params = array_merge($params, $zusatzParams);
         return [$bed === [] ? '' : 'WHERE ' . implode(' AND ', $bed), $params];
     }
 }

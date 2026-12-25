@@ -1,45 +1,22 @@
-// Kennzahlen-Leiste
+// Kennzahlen über der Karte
 
 import { zahl, prozent } from './hilfen.js';
 
 /**
  * @param {HTMLElement} element
- * @param {{anzahl:number, mit_getoeteten:number, mit_schwerverletzten:number, bei_dunkelheit:number}|null} k
+ * @param {{anzahl:number, mit_getoeteten:number, mit_schwerverletzten:number}|null} k null = keine Daten
  */
 export function kennzahlenAnzeigen(element, k) {
-    const leer = !k;
-    const n = k?.anzahl ?? 0;
-    const karten = [
-        {
-            klasse: '',
-            titel: 'Ausgewählte Unfälle',
-            wert: leer ? '–' : zahl(n),
-            zusatz: 'mit Personenschaden',
-        },
-        {
-            klasse: 'kennzahl--getoetet',
-            titel: 'Unfälle mit Getöteten',
-            wert: leer ? '–' : zahl(k.mit_getoeteten),
-            zusatz: leer ? '' : `${prozent(k.mit_getoeteten, n)} der Auswahl`,
-        },
-        {
-            klasse: 'kennzahl--schwer',
-            titel: 'Anteil schwerer Unfälle',
-            wert: leer ? '–' : prozent(k.mit_getoeteten + k.mit_schwerverletzten, n),
-            zusatz: leer ? '' : `${zahl(k.mit_getoeteten + k.mit_schwerverletzten)} mit Getöteten oder Schwerverletzten`,
-        },
-        {
-            klasse: 'kennzahl--dunkel',
-            titel: 'Anteil bei Dunkelheit',
-            wert: leer ? '–' : prozent(k.bei_dunkelheit, n),
-            zusatz: leer ? '' : `${zahl(k.bei_dunkelheit)} Unfälle`,
-        },
+    const anteil = (n) => (k && k.anzahl > 0 ? ` (${prozent(n, k.anzahl)})` : '');
+    const werte = [
+        [k?.anzahl, 'Unfälle im Kartenausschnitt'],
+        [k?.mit_getoeteten, `mit Getöteten${anteil(k?.mit_getoeteten)}`],
+        [k?.mit_schwerverletzten, `mit Schwerverletzten${anteil(k?.mit_schwerverletzten)}`],
     ];
 
-    element.innerHTML = karten.map((c) => `
-        <div class="kennzahl ${c.klasse}">
-            <div class="kennzahl__titel">${c.titel}</div>
-            <div class="kennzahl__wert">${c.wert}</div>
-            <div class="kennzahl__zusatz">${c.zusatz}</div>
-        </div>`).join('');
+    element.innerHTML = werte.map(([wert, text]) => `
+        <p class="kennzahl">
+            <strong>${k ? zahl(wert) : '–'}</strong>
+            <span>${text}</span>
+        </p>`).join('');
 }

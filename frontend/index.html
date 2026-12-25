@@ -12,82 +12,64 @@
 </head>
 <body>
 <header class="kopf">
-    <div class="kopf__titel">
-        <h1>Unfallatlas</h1>
-        <p>Verkehrsunfälle mit Personenschaden in Deutschland, 2016–2022</p>
-    </div>
-    <div class="kopf__treffer" aria-live="polite">
-        <span class="kopf__treffer-zahl" id="trefferzahl">–</span>
-        <span class="kopf__treffer-text">Unfälle ausgewählt</span>
-    </div>
-    <button type="button" class="knopf knopf--zuruecksetzen" id="zuruecksetzen">
-        Alle Filter zurücksetzen
-    </button>
+    <h1>Unfallatlas</h1>
+    <button type="button" class="knopf" id="filter-umschalten" aria-expanded="false" aria-controls="filter">Filter</button>
+    <button type="button" class="knopf" id="zuruecksetzen">Filter zurücksetzen</button>
 </header>
-
-<section class="aktive-filter" aria-label="Aktive Filter">
-    <span class="aktive-filter__titel">Aktive Filter:</span>
-    <ul class="aktive-filter__liste" id="aktive-filter"></ul>
-</section>
 
 <div class="seite">
     <aside class="filter" id="filter" aria-label="Filter">
-        <p class="filter__laden">Filter werden geladen …</p>
+        <p class="leise">Filter werden geladen …</p>
     </aside>
 
     <main class="inhalt">
         <div class="meldung meldung--fehler" id="globale-meldung" role="alert" hidden></div>
+        <div class="ueberblick">
+            <section class="panel kennzahlen" id="kennzahlen" aria-label="Kennzahlen" aria-live="polite"></section>
+            <ul class="aktive-filter" id="aktive-filter" aria-label="Aktive Filter"></ul>
+        </div>
+        <p class="leise" id="hinweis-gkfz" hidden>Für 2017 wurde die Beteiligung von Güterkraftfahrzeugen nicht erhoben. Unfälle aus diesem Jahr fehlen daher.</p>
 
-        <section class="kennzahlen panel" id="kennzahlen" aria-label="Kennzahlen"></section>
-
-        <div class="hinweise" id="hinweise"></div>
-
-        <section class="panel panel--karte" aria-labelledby="karte-titel">
+        <section class="panel" id="panel-karte" aria-labelledby="karte-titel">
             <div class="panel__kopf">
-                <h2 id="karte-titel">Karte der Unfallorte</h2>
-                <span class="panel__info" id="karte-info"></span>
+                <h2 id="karte-titel">Karte</h2>
+                <button type="button" class="knopf" id="ganz-deutschland">Ganz Deutschland</button>
+                <span class="leise">Zahlen, Diagramm und Liste zeigen nur diesen Ausschnitt</span>
             </div>
             <div class="karte-rahmen">
                 <div id="karte" class="karte"></div>
-                <div class="karte__overlay" id="karte-overlay" hidden></div>
+                <div class="karte__overlay" id="karte-overlay" hidden>
+                    <p><strong>Keine Unfälle in diesem Ausschnitt</strong></p>
+                    <p>Verschieben Sie die Karte oder entfernen Sie einzelne Filter.</p>
+                </div>
             </div>
             <div class="panel__fehler" hidden></div>
         </section>
 
-        <div class="diagramme">
-            <section class="panel panel--diagramm" id="panel-jahr">
-                <div class="panel__kopf">
-                    <h2>Unfälle nach Jahr</h2>
-                    <span class="panel__info">Klick auf einen Balken filtert</span>
-                </div>
-                <div class="diagramm"><canvas id="diagramm-jahr"></canvas></div>
-                <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
-                <div class="panel__fehler" hidden></div>
-            </section>
-            <section class="panel panel--diagramm" id="panel-stunde">
-                <div class="panel__kopf">
-                    <h2>Unfälle nach Uhrzeit</h2>
-                    <span class="panel__info">Klick auf einen Balken filtert</span>
-                </div>
-                <div class="diagramm"><canvas id="diagramm-stunde"></canvas></div>
-                <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
-                <div class="panel__fehler" hidden></div>
-            </section>
-            <section class="panel panel--diagramm" id="panel-typ">
-                <div class="panel__kopf">
-                    <h2>Unfälle nach Unfalltyp</h2>
-                    <span class="panel__info">Klick auf einen Balken filtert</span>
-                </div>
-                <div class="diagramm"><canvas id="diagramm-typ"></canvas></div>
-                <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
-                <div class="panel__fehler" hidden></div>
-            </section>
-        </div>
-
-        <section class="panel panel--tabelle" id="panel-tabelle" aria-labelledby="tabelle-titel">
+        <section class="panel" id="panel-diagramm" aria-labelledby="diagramm-titel">
             <div class="panel__kopf">
-                <h2 id="tabelle-titel">Unfälle im Detail</h2>
-                <span class="panel__info">Klick auf eine Zeile zeigt den Unfall auf der Karte</span>
+                <h2 id="diagramm-titel">Unfälle nach</h2>
+                <div class="segmente" id="diagramm-wahl" role="group" aria-label="Diagramm wählen">
+                    <button type="button" data-diagramm="jahr" aria-pressed="true">Jahr</button>
+                    <button type="button" data-diagramm="stunde" aria-pressed="false">Uhrzeit</button>
+                    <button type="button" data-diagramm="typ" aria-pressed="false">Unfalltyp</button>
+                </div>
+                <span class="leise">Balken anklicken, um zu filtern</span>
+            </div>
+            <div id="diagramme">
+                <div class="diagramm sichtbar" id="ansicht-jahr"><canvas id="diagramm-jahr" role="img" aria-label="Balkendiagramm: Unfälle nach Jahr"></canvas></div>
+                <div class="diagramm" id="ansicht-stunde"><canvas id="diagramm-stunde" role="img" aria-label="Balkendiagramm: Unfälle nach Uhrzeit"></canvas></div>
+                <div class="diagramm" id="ansicht-typ"><canvas id="diagramm-typ" role="img" aria-label="Balkendiagramm: Unfälle nach Unfalltyp"></canvas></div>
+            </div>
+            <div class="panel__leer" hidden>Keine Unfälle für diese Auswahl.</div>
+            <div class="panel__fehler" hidden></div>
+            <div class="leise" id="hinweis-laender"></div>
+        </section>
+
+        <section class="panel" id="panel-tabelle" aria-labelledby="tabelle-titel">
+            <div class="panel__kopf">
+                <h2 id="tabelle-titel">Liste</h2>
+                <span class="leise">Zeile anklicken, um den Unfall auf der Karte zu sehen</span>
             </div>
             <div class="tabelle-rahmen">
                 <table class="tabelle">
@@ -95,12 +77,12 @@
                     <tbody id="tabelle-inhalt"></tbody>
                 </table>
             </div>
-            <div class="panel__leer" hidden>Keine Unfälle für die aktuelle Auswahl.</div>
+            <div class="panel__leer" hidden>Keine Unfälle für diese Auswahl. Verschieben Sie die Karte oder entfernen Sie einzelne Filter.</div>
             <div class="panel__fehler" hidden></div>
             <nav class="blaettern" aria-label="Seiten">
-                <button type="button" class="knopf" id="seite-zurueck">‹ Zurück</button>
+                <button type="button" class="knopf" id="seite-zurueck">Zurück</button>
                 <span id="seite-info">–</span>
-                <button type="button" class="knopf" id="seite-weiter">Weiter ›</button>
+                <button type="button" class="knopf" id="seite-weiter">Weiter</button>
             </nav>
         </section>
     </main>
@@ -108,7 +90,7 @@
 
 <footer class="fuss">
     Datenquelle: Unfallatlas der Statistischen Ämter des Bundes und der Länder
-    (unfallatlas.statistikportal.de), Datenlizenz Deutschland – Namensnennung – Version 2.0.
+    (unfallatlas.statistikportal.de), Datenlizenz Deutschland - Version 2.0.
     Kartendaten © OpenStreetMap-Mitwirkende.
 </footer>
 
