@@ -20,6 +20,8 @@ const ausgangszustand = () => ({
 });
 
 let filter = ausgangszustand();
+/** Sichtbarer Kartenausschnitt { west, ost, sued, nord }; gilt wie ein Filter für alle Ansichten */
+let ausschnitt = {};
 const abonnenten = new Set();
 let benachrichtigungGeplant = false;
 
@@ -48,6 +50,13 @@ export function setzeFilter(aenderung) {
     benachrichtigen();
 }
 
+/** Wird von der Karte nach jedem Verschieben oder Zoomen aufgerufen */
+export function setzeAusschnitt(neu) {
+    if (JSON.stringify(neu) === JSON.stringify(ausschnitt)) return;
+    ausschnitt = neu;
+    benachrichtigen();
+}
+
 /** Fügt einen Wert einer Liste hinzu bzw. entfernt ihn */
 export function umschalten(name, wert) {
     const liste = filter[name];
@@ -68,9 +77,9 @@ export function istLeer(f = filter) {
     return LISTEN.every((name) => f[name].length === 0) && !stundeIstGefiltert(f);
 }
 
-/** Übersetzt den Zustand in Query-Parameter für das Backend */
+/** Übersetzt Filter und Kartenausschnitt in Query-Parameter für das Backend */
 export function alsParameter(f = filter) {
-    const params = {};
+    const params = { ...ausschnitt };
     for (const name of LISTEN) {
         if (f[name].length > 0) params[name] = f[name].join(',');
     }

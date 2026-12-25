@@ -12,9 +12,9 @@ return [
         'pass' => getenv('DB_PASS') !== false ? (string) getenv('DB_PASS') : '',
     ],
 
-    // Höchstzahl an Einzelpunkten, die die Karte für einen Ausschnitt lädt.
-    // Liegen mehr Unfälle im Ausschnitt, fordert das Frontend zum Hineinzoomen auf.
-    'karte_max_punkte' => 8000,
+    // Bis zu dieser Anzahl zeigt die Karte jeden Unfall einzeln.
+    // Liegen mehr im Ausschnitt, werden sie zu großen Punkten zusammengefasst.
+    'karte_max_punkte' => 500,
 
     // Seitengröße der Ergebnistabelle
     'tabelle_seitengroesse_standard' => 25,

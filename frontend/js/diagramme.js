@@ -4,28 +4,30 @@
 // passenden Filter. Dadurch aktualisieren sich Karte, Tabelle, Kennzahlen
 // und die anderen Diagramme.
 
-import { zahl, prozent, stundeText } from './hilfen.js';
+import { zahl, prozent, stundeText, wenigBewegung } from './hilfen.js';
 import { holeFilter, setzeFilter, umschalten, stundeIstGefiltert } from './zustand.js';
 
-const FARBE = '#1d5fa8';
-const FARBE_AUSGEWAEHLT = '#0b3a6e';
-const FARBE_NICHT_AUSGEWAEHLT = '#a9c3e0';
+const FARBE = '#0071ec';
+const FARBE_NICHT_AUSGEWAEHLT = '#b9d6f7';
 
 const diagramme = {};
 let meta = null;
 
-function balkendiagramm(canvas, { horizontal = false, beiKlick, tooltipTitel }) {
+function balkendiagramm(canvas, { horizontal = false, beiKlick, tooltipTitel, achsenText }) {
     return new Chart(canvas, {
         type: 'bar',
-        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 3 }] },
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderRadius: 4, maxBarThickness: 56 }] },
         options: {
             indexAxis: horizontal ? 'y' : 'x',
             responsive: true,
             maintainAspectRatio: false,
-            animation: { duration: 250 },
+            // Tooltip auch neben oder über einem Balken zeigen (wichtig bei kleinen Werten)
+            interaction: { mode: 'index', intersect: false, axis: horizontal ? 'y' : 'x' },
+            animation: { duration: wenigBewegung() ? 0 : 250 },
             plugins: {
                 legend: { display: false },
                 tooltip: {
+                    displayColors: false,
                     callbacks: {
                         title: (items) => tooltipTitel(items[0].dataIndex),
                         label: (item) => {
@@ -38,15 +40,21 @@ function balkendiagramm(canvas, { horizontal = false, beiKlick, tooltipTitel }) 
             scales: {
                 [horizontal ? 'x' : 'y']: {
                     beginAtZero: true,
-                    ticks: { callback: (v) => zahl(v) },
+                    ticks: { callback: (v) => zahl(v), maxTicksLimit: 4, maxRotation: 0 },
+                    grid: { color: '#ececee' },
+                    border: { display: false },
                 },
-                [horizontal ? 'y' : 'x']: { grid: { display: false } },
+                [horizontal ? 'y' : 'x']: {
+                    grid: { display: false },
+                    ticks: { autoSkip: false, maxRotation: 0, ...(achsenText && { callback: achsenText }) },
+                },
             },
-            onClick: (_e, elemente) => {
-                if (elemente.length > 0) beiKlick(elemente[0].index);
-            },
-            onHover: (e, elemente) => {
-                e.native.target.style.cursor = elemente.length > 0 ? 'pointer' : 'default';
+            // Die Achse sagt, zu welchem Balken die Klickposition gehört
+            onClick: (e, _elemente, diagramm) => {
+                const index = horizontal
+                    ? diagramm.scales.y.getValueForPixel(e.y)
+                    : diagramm.scales.x.getValueForPixel(e.x);
+                if (index >= 0 && index < diagramm.data.labels.length) beiKlick(index);
             },
         },
     });
@@ -54,6 +62,9 @@ function balkendiagramm(canvas, { horizontal = false, beiKlick, tooltipTitel }) 
 
 export function diagrammeAufbauen(metadaten) {
     meta = metadaten;
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.font.size = 13;
+    Chart.defaults.color = '#6e6e73';
 
     diagramme.jahr = balkendiagramm(document.getElementById('diagramm-jahr'), {
         beiKlick: (i) => umschalten('jahr', meta.jahre[i]),
@@ -68,6 +79,7 @@ export function diagrammeAufbauen(metadaten) {
             setzeFilter(nurDiese ? { stunde_von: 0, stunde_bis: 23 } : { stunde_von: h, stunde_bis: h });
         },
         tooltipTitel: (h) => stundeText(h),
+        achsenText: (h) => (h % 3 === 0 ? `${h} Uhr` : ''),
     });
 
     diagramme.typ = balkendiagramm(document.getElementById('diagramm-typ'), {
@@ -75,12 +87,22 @@ export function diagrammeAufbauen(metadaten) {
         beiKlick: (i) => umschalten('typ', meta.typen[i].id),
         tooltipTitel: (i) => meta.typen[i].bezeichnung,
     });
+
+    // Umschalter: immer nur ein Diagramm zeigen
+    document.getElementById('diagramm-wahl').addEventListener('click', (e) => {
+        const gewaehlt = e.target.closest('button')?.dataset.diagramm;
+        if (!gewaehlt) return;
+        for (const name of Object.keys(diagramme)) {
+            document.getElementById(`ansicht-${name}`).classList.toggle('sichtbar', name === gewaehlt);
+            document.querySelector(`[data-diagramm="${name}"]`).setAttribute('aria-pressed', String(name === gewaehlt));
+        }
+    });
 }
 
-/** Farben: ausgewählte Balken dunkel, übrige hell – solange ein Filter aktiv ist */
+/** Farben: ausgewählte Balken kräftig, übrige hell – solange ein Filter aktiv ist */
 function farben(anzahl, istAusgewaehlt, filterAktiv) {
     return Array.from({ length: anzahl }, (_, i) =>
-        !filterAktiv ? FARBE : istAusgewaehlt(i) ? FARBE_AUSGEWAEHLT : FARBE_NICHT_AUSGEWAEHLT);
+        !filterAktiv || istAusgewaehlt(i) ? FARBE : FARBE_NICHT_AUSGEWAEHLT);
 }
 
 function setzeDaten(diagramm, labels, werte, hintergrund) {
