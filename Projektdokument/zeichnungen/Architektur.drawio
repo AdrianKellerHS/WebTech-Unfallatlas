@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="architektur" name="Architektur">
+    <mxGraphModel dx="1559" dy="1058" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="550" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="browser" parent="1" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;container=1;collapsible=0;arcSize=28;fillColor=#F5F5F7;strokeColor=#D8D8DC;verticalAlign=top;spacingLeft=18;spacingTop=8;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Browser (Frontend)&lt;/b&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;HTML, CSS, JavaScript&lt;/div&gt;" vertex="1">
+          <mxGeometry height="250" width="370" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="ansichten" parent="browser" style="group;" value="" vertex="1">
+          <mxGeometry height="157.6086956521739" width="330" x="20" y="69.99869565217391" as="geometry" />
+        </mxCell>
+        <mxCell id="karte" parent="ansichten" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Karte&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;Leaflet&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.73913043478261" width="158" as="geometry" />
+        </mxCell>
+        <mxCell id="diagramme" parent="ansichten" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Diagramme&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;Chart.js&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.73913043478261" width="158" x="172" as="geometry" />
+        </mxCell>
+        <mxCell id="kennzahlen" parent="ansichten" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Kennzahlen&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;3 Werte&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.73913043478261" width="158" y="85.86956521739128" as="geometry" />
+        </mxCell>
+        <mxCell id="liste" parent="ansichten" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Tabelle&lt;/b&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;Selbst Entwickelt&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.73913043478261" width="158" x="172" y="85.86956521739128" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" parent="1" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;container=1;collapsible=0;arcSize=28;fillColor=#F5F5F7;strokeColor=#D8D8DC;verticalAlign=top;spacingLeft=18;spacingTop=8;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;PHP-Backend&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;JSON über HTTP, nur GET&lt;/div&gt;" vertex="1">
+          <mxGeometry height="250" width="290" x="530" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="endpunkte" parent="backend" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;5 Endpunkte&lt;/b&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;meta, punkte, statistik, unfaelle, unfall&amp;nbsp;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.74" width="250" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="filterklasse" parent="backend" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Filterklasse&lt;/b&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;prüft Eingaben, baut SQL Filter&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.73913043478261" width="250" x="20" y="158.9782608695652" as="geometry" />
+        </mxCell>
+        <mxCell id="mariadb" parent="1" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;container=1;collapsible=0;arcSize=28;fillColor=#F5F5F7;strokeColor=#D8D8DC;verticalAlign=top;spacingLeft=18;spacingTop=8;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;MariaDB&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;Schema „unfallatlas“&lt;/div&gt;" vertex="1">
+          <mxGeometry height="290" width="220" x="960" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="unfall" parent="mariadb" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=middle;spacingLeft=14;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;unfall&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;1.554.834 Zeilen,&lt;/div&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;4 Suchindizes&lt;/div&gt;" vertex="1">
+          <mxGeometry height="71.74" width="180" x="20" y="69.12" as="geometry" />
+        </mxCell>
+        <mxCell id="weitere" parent="mariadb" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=18;fillColor=#FFFFFF;strokeColor=#D8D8DC;verticalAlign=top;spacingLeft=14;spacingTop=6;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;10 weitere&lt;/b&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;6 Schlüsseltabellen&lt;/div&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;3 für die Orte&lt;/div&gt;&lt;div style=&quot;font-size: 15px; color: rgb(85, 85, 90); line-height: 1.4;&quot;&gt;1 für die Herkunft&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108.69629629629631" width="180" x="20" y="159.82222222222225" as="geometry" />
+        </mxCell>
+        <mxCell id="extern" parent="1" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=28;fillColor=#FFFFFF;strokeColor=#8E8E93;dashed=1;dashPattern=7 4;verticalAlign=middle;spacingLeft=18;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;Externe Dienste&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;OpenStreetMap-Kacheln, Bibliotheken per CDN&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="370" x="20" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="import" parent="1" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=28;fillColor=#FFFFFF;strokeColor=#8E8E93;dashed=1;dashPattern=7 4;verticalAlign=middle;spacingLeft=18;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;import.py&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;prüft und vereinheitlicht, einmalig&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="530" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="csv" parent="1" style="rounded=1;absoluteArcSize=1;whiteSpace=wrap;html=1;align=left;fontFamily=Segoe UI;fontColor=#1D1D1F;arcSize=28;fillColor=#FFFFFF;strokeColor=#8E8E93;dashed=1;dashPattern=7 4;verticalAlign=middle;spacingLeft=18;" value="&lt;b style=&quot;font-weight:600;font-size:19px&quot;&gt;7 CSV-Dateien&lt;/b&gt;&lt;div style=&quot;font-size:15px;color:#55555A;line-height:1.4&quot;&gt;Unfallatlas 2016–2022&lt;/div&gt;" vertex="1">
+          <mxGeometry height="90" width="220" x="960" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="e_get" edge="1" parent="1" source="browser" style="html=1;endArrow=block;endFill=1;strokeColor=#0071E3;strokeWidth=2.5;endSize=12;fontFamily=Segoe UI;fontSize=14;fontStyle=1;fontColor=#0060CC;labelBackgroundColor=none;exitX=1;exitY=0.3714;entryX=-0.005;entryY=0.372;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="backend" value="GET + Filter">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_json" edge="1" parent="1" source="backend" style="html=1;endArrow=block;endFill=1;strokeColor=#0071E3;strokeWidth=2.5;endSize=12;fontFamily=Segoe UI;fontSize=14;fontStyle=1;fontColor=#0060CC;labelBackgroundColor=none;exitX=-0.001;exitY=0.699;entryX=1.01;entryY=0.875;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" value="JSON">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="17" as="offset" />
+            <mxPoint x="523.3999999999999" y="195.38" as="sourcePoint" />
+            <mxPoint x="389.99999999999994" y="194.63" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sql" edge="1" parent="1" style="html=1;endArrow=block;endFill=1;strokeColor=#0071E3;strokeWidth=2.5;endSize=12;fontFamily=Segoe UI;fontSize=14;fontStyle=1;fontColor=#0060CC;labelBackgroundColor=none;exitX=1;exitY=0.3714;entryX=-0.001;entryY=0.322;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" value="SQL">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-17" as="offset" />
+            <mxPoint x="820.22" y="112.85000000000002" as="sourcePoint" />
+            <mxPoint x="960.0000000000002" y="113.38" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_erg" edge="1" parent="1" source="mariadb" style="html=1;endArrow=block;endFill=1;strokeColor=#0071E3;strokeWidth=2.5;endSize=12;fontFamily=Segoe UI;fontSize=14;fontStyle=1;fontColor=#0060CC;labelBackgroundColor=none;exitX=0;exitY=0.5714;entryX=0.999;entryY=0.665;exitDx=0;exitDy=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="backend" value="Ergebnis">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_extern" edge="1" parent="1" source="extern" style="html=1;endArrow=block;endFill=1;strokeColor=#8E8E93;strokeWidth=2;dashed=1;dashPattern=6 4;endSize=9;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="browser" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_import" edge="1" parent="1" source="import" style="html=1;endArrow=block;endFill=1;strokeColor=#8E8E93;strokeWidth=2;dashed=1;dashPattern=6 4;endSize=9;exitX=0.931;exitY=0;entryX=0.023;entryY=0.993;entryDx=0;entryDy=0;entryPerimeter=0;" target="mariadb" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_csv" edge="1" parent="1" source="csv" style="html=1;endArrow=block;endFill=1;strokeColor=#8E8E93;strokeWidth=2;dashed=1;dashPattern=6 4;endSize=9;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="import" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

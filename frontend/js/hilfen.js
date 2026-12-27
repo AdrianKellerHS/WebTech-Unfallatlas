@@ -11,7 +11,9 @@ export const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Ju
 
 const zweistellig = (h) => String(h).padStart(2, '0');
 export const stundeText = (h) => `${zweistellig(h)}:00–${zweistellig(h)}:59 Uhr`;
-export const stundenbereichText = (von, bis) => `${zweistellig(von)}:00–${zweistellig(bis)}:59 Uhr`;
+
+/** Hat die Person im Betriebssystem reduzierte Bewegung eingestellt? */
+export const wenigBewegung = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Text sicher für innerHTML aufbereiten */
 export function html(text) {

@@ -2,28 +2,37 @@
 // mit dem gemeinsamen Filterzustand.
 
 import { holeJson, Lader, istAbbruch } from './api.js';
-import { abonnieren, alsParameter, holeFilter, zuruecksetzen } from './zustand.js';
+import { abonnieren, alsParameter, istLeer, zuruecksetzen } from './zustand.js';
 import { filterAufbauen, filterAbgleichen, aktiveFilterAnzeigen } from './filter.js';
 import { kennzahlenAnzeigen } from './kennzahlen.js';
 import { diagrammeAufbauen, diagrammeAktualisieren } from './diagramme.js';
 import { karteAufbauen, karteAktualisieren, karteZuruecksetzen } from './karte.js';
 import { tabelleAufbauen, tabelleAktualisieren, tabelleGesamtSetzen } from './tabelle.js';
-import { html, zahl, panelLaedt, panelFehler, panelLeer } from './hilfen.js';
+import { html, panelLaedt, panelFehler, panelLeer } from './hilfen.js';
 
 const el = {
-    trefferzahl: document.getElementById('trefferzahl'),
     zuruecksetzen: document.getElementById('zuruecksetzen'),
+    filterUmschalten: document.getElementById('filter-umschalten'),
     aktiveFilter: document.getElementById('aktive-filter'),
     filter: document.getElementById('filter'),
     kennzahlen: document.getElementById('kennzahlen'),
-    hinweise: document.getElementById('hinweise'),
+    hinweisGkfz: document.getElementById('hinweis-gkfz'),
+    hinweisLaender: document.getElementById('hinweis-laender'),
     globaleMeldung: document.getElementById('globale-meldung'),
     karte: document.getElementById('karte'),
-    diagrammPanels: document.querySelectorAll('.panel--diagramm'),
+    diagrammPanel: document.getElementById('panel-diagramm'),
+    diagramme: document.getElementById('diagramme'),
 };
 
 let meta = null;
 const statistikLader = new Lader();
+
+/** Auf schmalen Bildschirmen ist die Filterleiste eingeklappt */
+el.filterUmschalten.addEventListener('click', () => {
+    const offen = el.filter.classList.toggle('filter--offen');
+    el.filterUmschalten.setAttribute('aria-expanded', String(offen));
+    if (offen) window.scrollTo({ top: 0 });
+});
 
 async function start() {
     if (!window.L || !window.Chart) {
@@ -50,17 +59,18 @@ async function start() {
         karteZuruecksetzen();
     });
 
+    // Die Karte hat beim Aufbau bereits ihren Ausschnitt gemeldet; das löst die erste Aktualisierung aus
     abonnieren(allesAktualisieren);
-    allesAktualisieren(holeFilter());
 }
 
-/** Eine Filteränderung wirkt auf ALLE Ansichten – mit denselben Parametern. */
+/** Neuer Filter oder neuer Kartenausschnitt: ALLE Ansichten laden mit denselben Parametern. */
 function allesAktualisieren(filter) {
     const parameter = alsParameter(filter);
 
     filterAbgleichen(filter);
     aktiveFilterAnzeigen(el.aktiveFilter, filter);
     hinweiseAnzeigen(filter);
+    el.zuruecksetzen.classList.toggle('knopf--blau', !istLeer(filter)); // hervorheben, sobald gefiltert wird
 
     statistikLaden(parameter);
     karteAktualisieren(parameter);
@@ -68,64 +78,47 @@ function allesAktualisieren(filter) {
 }
 
 async function statistikLaden(parameter) {
-    el.trefferzahl.textContent = '…';
     panelLaedt(el.kennzahlen, true);
-    el.diagrammPanels.forEach((p) => panelLaedt(p, true));
+    panelLaedt(el.diagrammPanel, true);
 
     try {
         const statistik = await statistikLader.laden('statistik.php', parameter);
         const anzahl = statistik.kennzahlen.anzahl;
 
-        el.trefferzahl.textContent = zahl(anzahl);
         kennzahlenAnzeigen(el.kennzahlen, statistik.kennzahlen);
         diagrammeAktualisieren(statistik);
         tabelleGesamtSetzen(anzahl);
-        el.diagrammPanels.forEach((p) => {
-            panelFehler(p, null);
-            panelLeer(p, anzahl === 0);
-            p.querySelector('.diagramm').hidden = anzahl === 0;
-        });
+        panelFehler(el.diagrammPanel, null);
+        panelLeer(el.diagrammPanel, anzahl === 0);
+        el.diagramme.hidden = anzahl === 0;
         el.globaleMeldung.hidden = true;
     } catch (e) {
         if (istAbbruch(e)) return;
-        el.trefferzahl.textContent = '–';
         kennzahlenAnzeigen(el.kennzahlen, null);
-        el.diagrammPanels.forEach((p) => {
-            panelFehler(p, `Die Daten konnten nicht geladen werden: ${e.message}`);
-            panelLeer(p, false);
-            p.querySelector('.diagramm').hidden = true; // keine veralteten Balken stehen lassen
-        });
+        panelFehler(el.diagrammPanel, 'Das Diagramm konnte nicht geladen werden.');
+        panelLeer(el.diagrammPanel, false);
+        el.diagramme.hidden = true; // keine veralteten Balken stehen lassen
         zeigeGlobalenFehler(e.message);
     }
 
     panelLaedt(el.kennzahlen, false);
-    el.diagrammPanels.forEach((p) => panelLaedt(p, false));
+    panelLaedt(el.diagrammPanel, false);
 }
 
 /** Fachliche Hinweise, die für die Deutung der Ergebnisse wichtig sind */
 function hinweiseAnzeigen(filter) {
-    const hinweise = [];
-
-    // Nicht alle Bundesländer sind in allen Jahren enthalten
     const jahre = filter.jahr.length > 0 ? filter.jahr : meta.jahre;
-    const unvollstaendig = meta.abdeckung.filter((a) => jahre.includes(a.jahr) && a.fehlende_laender.length > 0);
-    if (unvollstaendig.length > 0) {
-        const liste = unvollstaendig
-            .map((a) => `<li><strong>${a.jahr}:</strong> ${a.fehlende_laender.map(html).join(', ')}</li>`)
-            .join('');
-        hinweise.push(`<details><summary>Nicht alle Bundesländer liefern für jedes Jahr Daten –
-            Vergleiche zwischen Jahren sind dadurch verzerrt. Details anzeigen</summary>
-            Es fehlen:<ul>${liste}</ul></details>`);
-    }
 
     // Güterkraftfahrzeuge wurden 2017 nicht erhoben
-    if (filter.beteiligt.includes('gkfz') && jahre.includes(2017)) {
-        hinweise.push('Die Beteiligung von Güterkraftfahrzeugen ist für 2017 nicht erhoben. Unfälle aus 2017 sind bei diesem Filter daher nicht enthalten.');
-    }
+    el.hinweisGkfz.hidden = !(filter.beteiligt.includes('gkfz') && jahre.includes(2017));
 
-    el.hinweise.innerHTML = hinweise
-        .map((h) => `<div class="meldung meldung--hinweis" role="note">${h}</div>`)
-        .join('');
+    // Nicht alle Bundesländer sind in allen Jahren enthalten
+    const unvollstaendig = meta.abdeckung.filter((a) => jahre.includes(a.jahr) && a.fehlende_laender.length > 0);
+    el.hinweisLaender.innerHTML = unvollstaendig.length === 0 ? '' : `
+        <details>
+            <summary>In manchen Jahren fehlen Daten einzelner Bundesländer</summary>
+            <ul>${unvollstaendig.map((a) => `<li>${a.jahr}: ${a.fehlende_laender.map(html).join(', ')}</li>`).join('')}</ul>
+        </details>`;
 }
 
 function zeigeGlobalenFehler(meldung) {

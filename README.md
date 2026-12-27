@@ -96,7 +96,7 @@ passendem HTTP-Status (400 bei ungültigen Eingaben, 404, 503 bei Datenbankprobl
 |---|---|
 | `GET backend/api/meta.php` | Kodierungen mit Klartext, Jahre, Abdeckung der Bundesländer je Jahr |
 | `GET backend/api/statistik.php?<Filter>` | Kennzahlen sowie Verteilung nach Jahr, Stunde, Unfalltyp |
-| `GET backend/api/punkte.php?west&sued&ost&nord&<Filter>` | Unfallorte im Kartenausschnitt (höchstens 8.000) |
+| `GET backend/api/punkte.php?zoom&<Filter>` | Unfallorte im Kartenausschnitt: bis 500 einzeln, darüber zu Gruppen zusammengefasst (Ausschnitt ist hier Pflicht) |
 | `GET backend/api/unfaelle.php?seite&groesse&sortierung&richtung&<Filter>` | Tabellenseite, beschriftet |
 | `GET backend/api/unfall.php?id=…` | alle Details eines Unfalls |
 
@@ -104,12 +104,15 @@ passendem HTTP-Status (400 bei ungültigen Eingaben, 404, 503 bei Datenbankprobl
 `wochentag` (1 = Sonntag … 7 = Samstag), `stunde_von`, `stunde_bis`,
 `kategorie` (1–3), `art` (1–10), `typ` (1–7), `licht` (0–2),
 `strassenzustand` (0–2), `land` (1–16),
-`beteiligt` (`rad`, `pkw`, `fuss`, `krad`, `gkfz`, `sonstige`).
+`beteiligt` (`rad`, `pkw`, `fuss`, `krad`, `gkfz`, `sonstige`),
+`west`, `ost`, `sued`, `nord` (Kartenausschnitt in Grad, nur alle vier gemeinsam).
 
 Verschiedene Filter werden mit UND verknüpft, mehrere Werte eines Filters mit
 ODER. Ausnahme `beteiligt`: Alle gewählten Verkehrsarten müssen beteiligt sein.
 Alle Endpunkte nutzen dieselbe Filterklasse (`backend/lib/filter.php`), damit
-alle Ansichten jederzeit auf demselben Filterzustand beruhen.
+alle Ansichten jederzeit auf demselben Filterzustand beruhen. Der sichtbare
+Kartenausschnitt gehört dazu: Nach dem Verschieben oder Zoomen laden Karte,
+Kennzahlen, Diagramme und Liste neu.
 
 ## Bekannte Einschränkungen
 
@@ -119,7 +122,8 @@ alle Ansichten jederzeit auf demselben Filterzustand beruhen.
 - **Güterkraftfahrzeuge 2017:** Die Beteiligung wurde 2017 nicht erhoben
   (`NULL`). Beim Filter „Güterkraftfahrzeug“ fehlen daher Unfälle aus 2017.
 - **Nur Unfälle mit Personenschaden:** Der Unfallatlas enthält keine reinen Sachschadensunfälle.
-- **Kartenpunkte:** Einzelpunkte werden bis 8.000 Unfälle im Ausschnitt
-  gezeigt; darüber fordert die Karte zum Hineinzoomen oder Filtern auf.
+- **Kartenpunkte:** Bis 500 Unfälle im Ausschnitt werden einzeln gezeigt, darüber
+  fasst ein Raster sie zu großen Punkten zusammen (Grenze: `karte_max_punkte`
+  in `backend/config.php`). Das Raster richtet sich nicht nach Orts- oder Landesgrenzen.
 - **Entwicklungsserver:** Der PHP-Entwicklungsserver bearbeitet Anfragen
   nacheinander. Für die Demonstration genügt das; für den Betrieb wäre Apache besser geeignet.

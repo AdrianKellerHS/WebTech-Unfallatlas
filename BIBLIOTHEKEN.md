@@ -28,7 +28,7 @@ OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL); die Namensnennung ist in der
   `YGCSWGS84`) können ohne Umrechnung verwendet werden.
 - **Canvas-Darstellung für viele Punkte.** Mit `preferCanvas: true` werden die
   Unfallpunkte auf eine einzige Zeichenfläche gemalt statt als tausende
-  einzelne SVG-Elemente. So bleiben bis zu 8.000 Punkte im Ausschnitt flüssig.
+  einzelne SVG-Elemente. So bleiben auch viele Punkte im Ausschnitt flüssig.
 - **Ereignis `moveend`.** Nach jeder Kartenbewegung lädt das Frontend nur die
   Unfälle im sichtbaren Ausschnitt nach (Bounding Box an `api/punkte.php`).
 - **Kein API-Schlüssel nötig.** OpenStreetMap-Kacheln sind frei nutzbar, die

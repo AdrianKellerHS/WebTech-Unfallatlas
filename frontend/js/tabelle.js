@@ -7,19 +7,17 @@ import { zuUnfallSpringen } from './karte.js';
 
 const SPALTEN = [
     { titel: 'Datum', sortierung: 'datum' },
-    { titel: 'Wochentag' },
     { titel: 'Uhrzeit', sortierung: 'stunde' },
     { titel: 'Bundesland', sortierung: 'land' },
-    { titel: 'Kategorie', sortierung: 'kategorie' },
-    { titel: 'Unfalltyp' },
-    { titel: 'Unfallart' },
-    { titel: 'Licht' },
+    { titel: 'Unfall mit', sortierung: 'kategorie' },
     { titel: 'Beteiligte' },
+    { titel: 'Unfalltyp' },
 ];
 
 const lader = new Lader();
-const zustand = { seite: 1, groesse: 25, sortierung: 'datum', richtung: 'desc', gesamt: null, hatMehr: false };
+const zustand = { seite: 1, groesse: 10, sortierung: 'datum', richtung: 'desc', gesamt: null, hatMehr: false };
 let filterParameter = {};
+let ausgewaehlteId = null;
 let panel, kopf, inhalt, seiteInfo, zurueck, weiter;
 
 export function tabelleAufbauen() {
@@ -46,7 +44,12 @@ export function tabelleAufbauen() {
     zurueck.addEventListener('click', () => { zustand.seite--; laden(); });
     weiter.addEventListener('click', () => { zustand.seite++; laden(); });
 
-    const springen = (zeile) => zuUnfallSpringen(Number(zeile.dataset.id), Number(zeile.dataset.lat), Number(zeile.dataset.lng));
+    const springen = (zeile) => {
+        inhalt.querySelector('.ausgewaehlt')?.classList.remove('ausgewaehlt');
+        zeile.classList.add('ausgewaehlt');
+        ausgewaehlteId = Number(zeile.dataset.id);
+        zuUnfallSpringen(Number(zeile.dataset.id), Number(zeile.dataset.lat), Number(zeile.dataset.lng));
+    };
     inhalt.addEventListener('click', (e) => {
         const zeile = e.target.closest('tr[data-id]');
         if (zeile) springen(zeile);
@@ -71,7 +74,7 @@ function kopfZeichnen() {
     }).join('') + '</tr>';
 }
 
-/** Bei jeder Filteränderung: zurück auf Seite 1 */
+/** Bei neuem Filter oder Kartenausschnitt: zurück auf Seite 1 */
 export function tabelleAktualisieren(parameter) {
     filterParameter = parameter;
     zustand.seite = 1;
@@ -103,7 +106,7 @@ async function laden() {
         inhalt.replaceChildren();
         zustand.hatMehr = false;
         panelLeer(panel, false);
-        panelFehler(panel, `Die Tabelle konnte nicht geladen werden: ${e.message}`);
+        panelFehler(panel, 'Die Liste konnte nicht geladen werden.');
     }
     blaetternAktualisieren();
     panelLaedt(panel, false);
@@ -112,17 +115,14 @@ async function laden() {
 function zeilenZeichnen(zeilen) {
     panelLeer(panel, zeilen.length === 0);
     inhalt.innerHTML = zeilen.map((u) => `
-        <tr data-id="${u.id}" data-lat="${u.lat}" data-lng="${u.long}" tabindex="0"
+        <tr data-id="${u.id}" class="${u.id === ausgewaehlteId ? 'ausgewaehlt' : ''}" data-lat="${u.lat}" data-lng="${u.long}" tabindex="0"
             title="Unfall auf der Karte zeigen">
             <td>${MONATE[u.monat - 1]} ${u.jahr}</td>
-            <td>${html(u.wochentag)}</td>
             <td>${String(u.stunde).padStart(2, '0')} Uhr</td>
             <td>${html(u.bundesland)}</td>
             <td><span class="kategorie-marke"><span class="farbpunkt" style="background:${KATEGORIE_FARBEN[u.kategorie_id]}"></span>${html(u.kategorie.replace('Unfall mit ', ''))}</span></td>
-            <td>${html(u.unfalltyp)}</td>
-            <td>${html(u.unfallart)}</td>
-            <td>${html(u.lichtverhaeltnis)}</td>
             <td>${html(u.beteiligte.join(', ') || '–')}</td>
+            <td>${html(u.unfalltyp)}</td>
         </tr>`).join('');
 }
 
